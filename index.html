@@ -1,510 +1,580 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-
+<html lang="zh">
 <head>
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width,
-initial-scale=1.0,
-maximum-scale=1.0,
-user-scalable=no,
-viewport-fit=cover">
-
-<title>satou</title>
-
-<link rel="manifest" href="./manifest.webmanifest">
-
-<link rel="icon"
-type="image/png"
-href="https://i.imgs.ovh/2026/09/02/5fd685cc628af5558ac9b6ee3668867c.png">
-
-<link rel="apple-touch-icon"
-href="https://i.imgs.ovh/2026/09/02/5fd685cc628af5558ac9b6ee3668867c.png">
-
-<meta name="apple-mobile-web-app-title" content="satou">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-
-<meta name="apple-mobile-web-app-status-bar-style"
-content="black-translucent">
-
-<meta name="mobile-web-app-capable" content="yes">
-
-<meta name="theme-color" content="#eeeeee">
-
-
-<style>
-
-/* =========================
-   基础
-========================= */
-
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-html,
-body{
-    width:100%;
-    height:100%;
-    overflow:hidden;
-}
-
-body{
-    background:#eeeeee;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    user-select:none;
-    -webkit-user-select:none;
-
-    touch-action:none;
-}
-
-
-/* =========================
-   手机最外层
-========================= */
-
-.phone{
-    position:relative;
-
-    width:min(390px,88vw);
-    height:min(770px,91vh);
-
-    border-radius:60px;
-    padding:5px;
-
-    background:
-    linear-gradient(
-        145deg,
-        #eeeeee 0%,
-        #bdbdbd 10%,
-        #f7f7f7 20%,
-        #9b9b9b 55%,
-        #ededed 88%,
-        #a5a5a5 100%
-    );
-
-    box-shadow:
-    0 18px 38px rgba(0,0,0,.16),
-    0 4px 12px rgba(0,0,0,.12),
-    inset 1px 0 1px rgba(255,255,255,.85),
-    inset -1px 0 2px rgba(0,0,0,.25);
-}
-
-
-/* =========================
-   黑色手机边框
-========================= */
-
-.phone-frame{
-    position:relative;
-
-    width:100%;
-    height:100%;
-
-    padding:8px;
-
-    border-radius:56px;
-
-    background:
-    linear-gradient(
-        145deg,
-        #171717 0%,
-        #050505 25%,
-        #000 55%,
-        #080808 78%,
-        #191919 100%
-    );
-
-    box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.15),
-    inset 0 -2px 4px rgba(0,0,0,.9),
-    0 0 0 1px rgba(0,0,0,.8);
-}
-
-
-/* =========================
-   屏幕
-========================= */
-
-.screen{
-    position:relative;
-
-    width:100%;
-    height:100%;
-
-    overflow:hidden;
-
-    border-radius:48px;
-
-    background:#fff;
-
-    box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.3);
-}
-
-
-/* =========================
-   Satou 手机内容区域
-========================= */
-
-.screen-content{
-    position:absolute;
-    inset:0;
-
-    width:100%;
-    height:100%;
-
-    overflow:hidden;
-}
-
-
-/* =========================
-   锁屏页面
-========================= */
-
-.page-frame{
-    position:absolute;
-
-    inset:0;
-
-    width:100%;
-    height:100%;
-
-    border:0;
-    margin:0;
-    padding:0;
-
-    display:block;
-
-    overflow:hidden;
-
-    background:#000;
-}
-
-
-/* =========================
-   Dynamic Island
-========================= */
-
-.dynamic-island{
-    position:absolute;
-
-    z-index:100;
-
-    top:16px;
-    left:50%;
-
-    transform:translateX(-50%);
-
-    width:60px;
-    height:18px;
-
-    border-radius:30px;
-
-    background:
-    linear-gradient(
-        180deg,
-        #050505 0%,
-        #000 55%,
-        #111 100%
-    );
-
-    box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.07),
-    0 1px 2px rgba(0,0,0,.3);
-}
-
-
-/* 灵动岛镜头 */
-
-.dynamic-island::after{
-    content:"";
-
-    position:absolute;
-
-    width:4px;
-    height:4px;
-
-    right:7px;
-    top:7px;
-
-    border-radius:50%;
-
-    background:
-    radial-gradient(
-        circle at 35% 30%,
-        #303030 0%,
-        #111 45%,
-        #000 100%
-    );
-}
-
-
-/* =========================
-   左侧静音键
-========================= */
-
-.side-switch,
-.volume-up,
-.volume-down{
-    position:absolute;
-
-    z-index:200;
-
-    left:-5px;
-
-    width:4px;
-
-    border-radius:3px 0 0 3px;
-
-    background:
-    linear-gradient(
-        90deg,
-        #888,
-        #d0d0d0,
-        #999
-    );
-
-    box-shadow:
-    -1px 0 1px rgba(0,0,0,.25);
-}
-
-.side-switch{
-    top:137px;
-    height:27px;
-}
-
-.volume-up{
-    top:194px;
-    height:54px;
-}
-
-.volume-down{
-    top:260px;
-    height:54px;
-}
-
-
-/* =========================
-   右侧电源键
-========================= */
-
-.power-button{
-    position:absolute;
-
-    z-index:200;
-
-    right:-5px;
-    top:212px;
-
-    width:4px;
-    height:88px;
-
-    border-radius:0 3px 3px 0;
-
-    background:
-    linear-gradient(
-        90deg,
-        #929292,
-        #d0d0d0,
-        #929292
-    );
-
-    box-shadow:
-    1px 0 1px rgba(0,0,0,.25);
-}
-
-
-/* =========================
-   手机端适配
-========================= */
-
-@media(max-width:500px){
-
-    .phone{
-        width:92vw;
-        height:90vh;
-
-        border-radius:51px;
-        padding:4px;
-    }
-
-    .phone-frame{
-        border-radius:47px;
-        padding:7px;
-    }
-
-    .screen{
-        border-radius:40px;
-    }
-
-    .page-frame{
-        border-radius:40px;
-    }
-
-    .dynamic-island{
-        top:14px;
-    }
-
-    .side-switch{
-        top:120px;
-    }
-
-    .volume-up{
-        top:170px;
-        height:49px;
-    }
-
-    .volume-down{
-        top:230px;
-        height:49px;
-    }
-
-    .power-button{
-        top:190px;
-        height:82px;
-    }
-}
-
-
-/* =========================
-   PWA 安全区域
-========================= */
-
-@supports(padding:env(safe-area-inset-top)){
-
-    .screen-content{
-        padding-top:env(safe-area-inset-top);
-        padding-bottom:env(safe-area-inset-bottom);
-    }
-}
-
-</style>
-</head>
-
-
-<body>
-
-<!-- ==================================================
-     SATOU PHONE
-================================================== -->
-
-<div class="phone">
-
-    <!-- 左侧实体键 -->
-
-    <div class="side-switch"></div>
-
-    <div class="volume-up"></div>
-
-    <div class="volume-down"></div>
-
-
-    <!-- 右侧电源键 -->
-
-    <div class="power-button"></div>
-
-
-    <!-- 手机黑色边框 -->
-
-    <div class="phone-frame">
-
-        <!-- 手机屏幕 -->
-
-        <div class="screen">
-
-            <!--
-                SATOU 所有手机界面
-                都写在这里
-            -->
-
-            <div class="screen-content">
-
-                <!-- 锁屏页面 -->
-
-                <iframe src="./lockscreen.html"
-        class="page-frame"
-        title="Satou Lock Screen"
-        scrolling="no">
-</iframe>
-
-            </div>
-
-
-            <!-- 灵动岛 -->
-
-            <div class="dynamic-island"></div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<script>
-/* =========================
-   Service Worker
-========================= */
-
-if("serviceWorker" in navigator){
-
-    window.addEventListener("load",()=>{
-
-        navigator.serviceWorker
-        .register("./sw.js")
-        .then(()=>{
-            console.log("satou PWA 已启动");
-        })
-        .catch(error=>{
-            console.log("Service Worker 注册失败",error);
-        });
-
-    });
-
-}
-
-/* =========================
-   禁止手势缩放
-========================= */
-
-document.addEventListener(
-    "gesturestart",
-    event=>event.preventDefault()
-);
-
-
-/* =========================
-   禁止双击缩放
-========================= */
-
-let lastTouchEnd=0;
-
-document.addEventListener(
-    "touchend",
-    event=>{
-
-        const now=Date.now();
-
-        if(now-lastTouchEnd<=300){
-            event.preventDefault();
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HTML 预览器 · 全屏导入</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
         }
 
-        lastTouchEnd=now;
+        body {
+            background: #0b0f15;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-    },
-    false
-);
+        /* 工具栏 - 非全屏时显示 */
+        .toolbar {
+            background: #1e2329;
+            border-bottom: 1px solid #2f3540;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
 
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #e4e9f0;
+            font-weight: 500;
+            font-size: 15px;
+            margin-right: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .logo .tag {
+            background: #2a6df4;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            margin-left: 4px;
+        }
+
+        .btn {
+            background: #2a313c;
+            border: 1px solid #3c4452;
+            color: #d8e1ed;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            background: #353e4a;
+            border-color: #5a6579;
+            color: #fff;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            background: #20262e;
+        }
+
+        .btn-primary {
+            background: #2a6df4;
+            border-color: #1e5ad8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3b7af7;
+            border-color: #3b7af7;
+        }
+
+        .btn-danger {
+            background: #b63e3e;
+            border-color: #9e3535;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #ca4a4a;
+            border-color: #ca4a4a;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        /* 文件信息 */
+        .file-info {
+            background: #151a1f;
+            color: #a7b3c4;
+            font-size: 13px;
+            padding: 5px 14px;
+            border-radius: 30px;
+            border: 1px solid #2c323a;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-info span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-info .badge {
+            background: #2a313c;
+            padding: 2px 8px;
+            border-radius: 16px;
+            font-size: 11px;
+            color: #b8c5d9;
+        }
+
+        /* 预览区域 */
+        .preview-wrapper {
+            flex: 1;
+            position: relative;
+            background: #0d1117;
+            overflow: hidden;
+        }
+
+        .preview-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        #previewFrame {
+            border: none;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: block;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6c7a8e;
+            background: #0f1318;
+            width: 100%;
+            height: 100%;
+            gap: 18px;
+            padding: 20px;
+            text-align: center;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .empty-state svg {
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 20px;
+            letter-spacing: 0.3px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 340px;
+            line-height: 1.5;
+            color: #7e8b9e;
+        }
+
+        .empty-state .hint {
+            font-size: 12px;
+            background: #1e2630;
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid #2e3745;
+            color: #9aa8bb;
+        }
+
+        /* ===== 全屏专用：隐藏一切干扰 ===== */
+        body.fullscreen-active .toolbar {
+            display: none !important;
+        }
+
+        /* 全屏时预览区域占满整个屏幕 */
+        body.fullscreen-active .preview-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            background: #000;
+        }
+
+        body.fullscreen-active .preview-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 浮动全屏退出按钮（可拖动）—— 已移除，不再显示 */
+        /* 全屏时没有任何浮动按钮，完全沉浸 */
+
+        /* 隐藏滚动条干扰 */
+        .preview-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .preview-container::-webkit-scrollbar-thumb {
+            background: #3a4352;
+            border-radius: 10px;
+        }
+
+        .preview-container::-webkit-scrollbar-track {
+            background: #1a1f26;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .toolbar {
+                padding: 6px 10px;
+                gap: 6px;
+            }
+
+            .btn {
+                padding: 5px 10px;
+                font-size: 12px;
+            }
+
+            .file-info {
+                max-width: 150px;
+                font-size: 12px;
+                padding: 4px 10px;
+            }
+
+            .logo {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 工具栏 (非全屏时可见) -->
+<div class="toolbar" id="toolbar">
+    <div class="logo">
+        HTML 预览器
+        <span class="tag">本地</span>
+    </div>
+
+    <button class="btn" id="importBtn" title="选择或拖拽 HTML 文件">
+        导入文件
+    </button>
+    <input type="file" id="fileInput" accept=".html,.htm,text/html" style="display: none;">
+
+    <button class="btn btn-primary" id="refreshBtn" disabled title="重新渲染当前页面">
+        刷新
+    </button>
+
+    <div class="spacer"></div>
+
+    <div class="file-info" id="fileInfo" style="display: none;">
+        <span id="fileName">未选择文件</span>
+        <span class="badge" id="fileSize"></span>
+    </div>
+
+    <button class="btn" id="fullscreenBtn" title="进入全屏预览">
+        全屏
+    </button>
+    <button class="btn btn-danger" id="clearBtn" disabled title="清除当前预览">
+        清除
+    </button>
+</div>
+
+<!-- 浮动全屏退出按钮 (可拖动) - 已彻底移除，不再渲染任何全屏浮动元素 -->
+<!-- 原先的 <button class="float-fs-btn" id="floatExitBtn"> 已被删除 -->
+
+<!-- 预览区域 -->
+<div class="preview-wrapper" id="previewWrapper">
+    <div class="preview-container" id="previewContainer">
+        <!-- 空状态 (初始显示) -->
+        <div class="empty-state" id="emptyState">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            <h3>没有加载任何 HTML 文件</h3>
+            <p>点击「导入文件」选择本地 HTML 文件，或直接将文件拖拽到此处。</p>
+            <div class="hint">支持 .html 和 .htm 文件</div>
+        </div>
+
+        <!-- iframe 预览区 (默认隐藏) -->
+        <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" style="display: none;"></iframe>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- 元素引用 ---
+        const importBtn = document.getElementById('importBtn');
+        const fileInput = document.getElementById('fileInput');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const previewFrame = document.getElementById('previewFrame');
+        const emptyState = document.getElementById('emptyState');
+        const fileInfoDiv = document.getElementById('fileInfo');
+        const fileNameSpan = document.getElementById('fileName');
+        const fileSizeSpan = document.getElementById('fileSize');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const previewContainer = document.getElementById('previewContainer');
+        // 浮動退出按鈕已被刪除，不再引用
+
+        // --- 状态 ---
+        let currentHtmlContent = null;      // 当前渲染的 HTML 字符串
+        let currentFileName = '';           // 当前文件名
+        let currentFileSize = 0;            // 文件大小 (字节)
+        let isBrowserFullscreen = false;    // 浏览器全屏状态 (由浏览器API控制)
+
+        // --- 辅助函数：格式化文件大小 ---
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const units = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+        }
+
+        // --- 更新 UI 状态 (是否有文件) ---
+        function updateUIForLoadedFile(fileName, fileSize) {
+            fileNameSpan.textContent = fileName || '未命名.html';
+            fileSizeSpan.textContent = formatFileSize(fileSize);
+            fileInfoDiv.style.display = 'flex';
+
+            refreshBtn.disabled = false;
+            clearBtn.disabled = false;
+            importBtn.textContent = '更换文件';
+
+            emptyState.style.display = 'none';
+            previewFrame.style.display = 'block';
+        }
+
+        function updateUIForEmpty() {
+            fileInfoDiv.style.display = 'none';
+            refreshBtn.disabled = true;
+            clearBtn.disabled = true;
+            importBtn.textContent = '导入文件';
+            emptyState.style.display = 'flex';
+            previewFrame.style.display = 'none';
+
+            previewFrame.srcdoc = '';
+            currentHtmlContent = null;
+            currentFileName = '';
+            currentFileSize = 0;
+
+            // 如果正处在全屏状态，退出全屏
+            if (isBrowserFullscreen) {
+                exitFullscreen();
+            }
+        }
+
+        // --- 渲染 HTML 到 iframe ---
+        function renderHtml(htmlContent) {
+            if (!htmlContent && htmlContent !== '') {
+                return;
+            }
+            previewFrame.srcdoc = htmlContent;
+            emptyState.style.display = 'none';
+            previewFrame.style.display = 'block';
+        }
+
+        // --- 处理导入的文件 ---
+        function handleFile(file) {
+            if (!file) return;
+
+            const isHtml = file.type === 'text/html' || 
+                           file.name.endsWith('.html') || 
+                           file.name.endsWith('.htm');
+            if (!isHtml) {
+                alert('请选择 HTML 文件 (.html 或 .htm)');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                if (content.trim() === '') {
+                    alert('文件内容为空，请选择有效的 HTML 文件。');
+                    return;
+                }
+
+                currentHtmlContent = content;
+                currentFileName = file.name;
+                currentFileSize = file.size;
+
+                updateUIForLoadedFile(file.name, file.size);
+                renderHtml(content);
+            };
+
+            reader.onerror = () => {
+                alert('读取文件失败，请重试。');
+            };
+
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // --- 重置文件输入 ---
+        function resetFileInput() {
+            fileInput.value = '';
+        }
+
+        // --- 全屏功能（使用浏览器 Fullscreen API）---
+        function enterFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert('无法进入全屏: ' + err.message);
+                });
+            }
+        }
+
+        function exitFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        }
+
+        // 监听全屏变化
+        document.addEventListener('fullscreenchange', () => {
+            const isFs = !!document.fullscreenElement;
+            isBrowserFullscreen = isFs;
+
+            if (isFs) {
+                // 进入全屏：给 body 添加全屏类，隐藏工具栏
+                document.body.classList.add('fullscreen-active');
+                fullscreenBtn.textContent = '退出全屏';
+            } else {
+                // 退出全屏：移除全屏类，恢复工具栏
+                document.body.classList.remove('fullscreen-active');
+                fullscreenBtn.textContent = '全屏';
+            }
+        });
+
+        // 兼容 webkit 全屏事件
+        document.addEventListener('webkitfullscreenchange', () => {
+            const isFs = !!document.webkitFullscreenElement;
+            isBrowserFullscreen = isFs;
+
+            if (isFs) {
+                document.body.classList.add('fullscreen-active');
+                fullscreenBtn.textContent = '退出全屏';
+            } else {
+                document.body.classList.remove('fullscreen-active');
+                fullscreenBtn.textContent = '全屏';
+            }
+        });
+
+        // --- 全屏按钮（工具栏）点击 ---
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                enterFullscreen();
+            } else {
+                exitFullscreen();
+            }
+        });
+
+        // --- 事件绑定 ---
+        // 1. 点击导入按钮
+        importBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 2. 文件选择变化
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+            resetFileInput();
+        });
+
+        // 3. 拖拽上传
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            previewWrapper.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        previewWrapper.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'text/html' || file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+                    handleFile(file);
+                } else {
+                    alert('请拖拽 HTML 文件 (.html 或 .htm)');
+                }
+            }
+        });
+
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => e.preventDefault());
+
+        // 4. 刷新按钮
+        refreshBtn.addEventListener('click', () => {
+            if (currentHtmlContent !== null) {
+                renderHtml(currentHtmlContent);
+            }
+        });
+
+        // 5. 清除按钮
+        clearBtn.addEventListener('click', () => {
+            updateUIForEmpty();
+            previewFrame.srcdoc = '';
+            resetFileInput();
+            fileInfoDiv.style.display = 'none';
+        });
+
+        // 6. 窗口大小变化时 —— 不再需要处理浮动按钮位置，因为浮动按钮已移除
+
+        // --- 初始化 ---
+        updateUIForEmpty();
+
+        // 额外：监听 webkit 全屏兼容
+        if (document.webkitFullscreenElement !== undefined) {
+            document.addEventListener('webkitfullscreenchange', () => {
+                // 已在上面处理
+            });
+        }
+    })();
 </script>
-
 </body>
 </html>
