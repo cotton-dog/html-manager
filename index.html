@@ -2,8 +2,24 @@
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <!-- PWA 适配：新增 viewport-fit=cover 适配刘海屏/灵动岛 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>HTML 预览器 · 全屏导入</title>
+
+    <!-- ===== PWA 核心配置 ===== -->
+    <!-- 指向你的 manifest.json（如文件名或路径不同请自行调整） -->
+    <link rel="manifest" href="./manifest.json">
+    <!-- 状态栏 / 浏览器主题色（与顶部工具栏底色一致） -->
+    <meta name="theme-color" content="#1e2329">
+    <!-- 通用 & iOS 主屏幕全屏运行配置 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AI小手机">
+    <!-- iOS 桌面图标（请确保同目录下有对应图标，或修改路径） -->
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <!-- ======================== -->
+
     <style>
         * {
             margin: 0;
@@ -12,11 +28,19 @@
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
         }
 
+        html, body {
+            /* PWA 适配：禁用移动端下拉回弹/橡皮筋效果，更有原生应用质感 */
+            overscroll-behavior: none;
+            background: #0b0f15;
+        }
+
         body {
             background: #0b0f15;
             display: flex;
             flex-direction: column;
             height: 100vh;
+            /* PWA 适配：使用动态视口高度，避免移动端地址栏/底部栏遮挡 */
+            height: 100dvh;
             overflow: hidden;
         }
 
@@ -27,7 +51,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 16px;
+            /* PWA 适配：兼容顶部和左右安全区（刘海屏/横屏） */
+            padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));
             flex-shrink: 0;
             flex-wrap: wrap;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -92,6 +117,17 @@
         .btn-primary:hover {
             background: #3b7af7;
             border-color: #3b7af7;
+        }
+
+        .btn-install {
+            background: #1f7a4c;
+            border-color: #19633e;
+            color: #fff;
+        }
+
+        .btn-install:hover {
+            background: #25915b;
+            border-color: #25915b;
         }
 
         .btn-danger {
@@ -187,6 +223,7 @@
             height: 100%;
             gap: 18px;
             padding: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
             text-align: center;
             user-select: none;
             transition: all 0.2s;
@@ -231,6 +268,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             z-index: 9999;
             background: #000;
         }
@@ -261,7 +299,7 @@
         /* 响应式 */
         @media (max-width: 600px) {
             .toolbar {
-                padding: 6px 10px;
+                padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
                 gap: 6px;
             }
 
@@ -298,6 +336,11 @@
 
     <button class="btn btn-primary" id="refreshBtn" disabled title="重新渲染当前页面">
         刷新
+    </button>
+
+    <!-- PWA 安装按钮（仅在浏览器支持且未安装时自动显示） -->
+    <button class="btn btn-install" id="installBtn" style="display: none;" title="安装到桌面">
+        安装应用
     </button>
 
     <div class="spacer"></div>
@@ -346,6 +389,7 @@
         const importBtn = document.getElementById('importBtn');
         const fileInput = document.getElementById('fileInput');
         const refreshBtn = document.getElementById('refreshBtn');
+        const installBtn = document.getElementById('installBtn');
         const fullscreenBtn = document.getElementById('fullscreenBtn');
         const clearBtn = document.getElementById('clearBtn');
         const previewFrame = document.getElementById('previewFrame');
@@ -355,13 +399,14 @@
         const fileSizeSpan = document.getElementById('fileSize');
         const previewWrapper = document.getElementById('previewWrapper');
         const previewContainer = document.getElementById('previewContainer');
-        // 浮動退出按鈕已被刪除，不再引用
+        // 浮动退出按钮已被删除，不再引用
 
         // --- 状态 ---
         let currentHtmlContent = null;      // 当前渲染的 HTML 字符串
         let currentFileName = '';           // 当前文件名
         let currentFileSize = 0;            // 文件大小 (字节)
-        let isBrowserFullscreen = false;    // 浏览器全屏状态 (由浏览器API控制)
+        let isBrowserFullscreen = false;    // 全屏状态（兼容浏览器 Fullscreen API 及移动端 PWA 降级模式）
+        let deferredInstallPrompt = null;   // 保存 PWA 安装事件
 
         // --- 辅助函数：格式化文件大小 ---
         function formatFileSize(bytes) {
@@ -454,56 +499,58 @@
             fileInput.value = '';
         }
 
-        // --- 全屏功能（使用浏览器 Fullscreen API）---
+        // --- 全屏功能（优先使用浏览器 Fullscreen API，不支持时如 iOS PWA 自动降级为纯页面全屏）---
+        function applyFullscreenUI(active) {
+            isBrowserFullscreen = active;
+            if (active) {
+                document.body.classList.add('fullscreen-active');
+                fullscreenBtn.textContent = '退出全屏';
+            } else {
+                document.body.classList.remove('fullscreen-active');
+                fullscreenBtn.textContent = '全屏';
+            }
+        }
+
         function enterFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {
-                    alert('无法进入全屏: ' + err.message);
-                });
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {
+                        // 某些移动端 PWA 环境拒绝原生全屏时，平滑降级为页面全屏
+                        applyFullscreenUI(true);
+                    });
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                } else {
+                    // iOS Safari / iOS PWA 无 Fullscreen API，直接隐藏工具栏进入沉浸全屏
+                    applyFullscreenUI(true);
+                }
             }
         }
 
         function exitFullscreen() {
-            if (document.exitFullscreen) {
+            if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
                 document.webkitExitFullscreen();
+            } else {
+                applyFullscreenUI(false);
             }
         }
 
         // 监听全屏变化
         document.addEventListener('fullscreenchange', () => {
-            const isFs = !!document.fullscreenElement;
-            isBrowserFullscreen = isFs;
-
-            if (isFs) {
-                // 进入全屏：给 body 添加全屏类，隐藏工具栏
-                document.body.classList.add('fullscreen-active');
-                fullscreenBtn.textContent = '退出全屏';
-            } else {
-                // 退出全屏：移除全屏类，恢复工具栏
-                document.body.classList.remove('fullscreen-active');
-                fullscreenBtn.textContent = '全屏';
-            }
+            applyFullscreenUI(!!document.fullscreenElement);
         });
 
         // 兼容 webkit 全屏事件
         document.addEventListener('webkitfullscreenchange', () => {
-            const isFs = !!document.webkitFullscreenElement;
-            isBrowserFullscreen = isFs;
-
-            if (isFs) {
-                document.body.classList.add('fullscreen-active');
-                fullscreenBtn.textContent = '退出全屏';
-            } else {
-                document.body.classList.remove('fullscreen-active');
-                fullscreenBtn.textContent = '全屏';
-            }
+            applyFullscreenUI(!!document.webkitFullscreenElement);
         });
 
         // --- 全屏按钮（工具栏）点击 ---
         fullscreenBtn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
+            if (!isBrowserFullscreen) {
                 enterFullscreen();
             } else {
                 exitFullscreen();
@@ -563,17 +610,44 @@
             fileInfoDiv.style.display = 'none';
         });
 
-        // 6. 窗口大小变化时 —— 不再需要处理浮动按钮位置，因为浮动按钮已移除
+        // ===== PWA 专属逻辑 =====
+        // 1. 注册 Service Worker（请确保同目录下有 sw.js，或修改此处路径）
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((registration) => {
+                        console.log('PWA Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.warn('PWA Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // 2. 监听 PWA 安装提示事件，按需展示「安装应用」按钮
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            installBtn.style.display = 'flex';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            console.log('PWA 安装选择:', outcome);
+            deferredInstallPrompt = null;
+            installBtn.style.display = 'none';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            installBtn.style.display = 'none';
+            console.log('PWA 已安装到桌面');
+        });
 
         // --- 初始化 ---
         updateUIForEmpty();
-
-        // 额外：监听 webkit 全屏兼容
-        if (document.webkitFullscreenElement !== undefined) {
-            document.addEventListener('webkitfullscreenchange', () => {
-                // 已在上面处理
-            });
-        }
     })();
 </script>
 </body>
